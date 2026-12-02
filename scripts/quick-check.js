@@ -91,16 +91,17 @@ function runPlaybackAudioGraphRegressionCheck() {
 }
 
 function runPlaybackSourceFallbackTransactionCheck() {
-  logStep('Playback source fallback finite transaction regression');
-  const testFile = path.join(appRoot, 'tests', 'playback-source-fallback-transaction.test.js');
-  const result = spawnSync(process.execPath, [testFile], {
+  logStep('Playback source fallback transaction and notice regression');
+  const testFiles = ['playback-source-fallback-transaction.test.js', 'playback-source-fallback-notice.test.js']
+    .map(name => path.join(appRoot, 'tests', name));
+  const result = spawnSync(process.execPath, ['--test', ...testFiles], {
     cwd: appRoot,
     encoding: 'utf8'
   });
   if (result.status !== 0) {
     process.stdout.write(result.stdout || '');
     process.stderr.write(result.stderr || '');
-    fail(`playback source fallback transaction regression failed: ${rel(testFile)}`);
+    fail('playback source fallback regression failed');
   }
   process.stdout.write(result.stdout || '');
 }

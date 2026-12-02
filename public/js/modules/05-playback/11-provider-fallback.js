@@ -218,7 +218,9 @@ function closeSourceFallbackNotice() {
   if (sourceFallbackNoticeTimer) { clearTimeout(sourceFallbackNoticeTimer); sourceFallbackNoticeTimer = null; }
   if (notice) notice.classList.remove('show');
   var stack = document.getElementById('source-fallback-stack');
-  if (stack) Array.prototype.slice.call(stack.children || []).forEach(removeSourceFallbackCard);
+  if (stack) Array.prototype.slice.call(stack.children || []).forEach(function (card) {
+    removeSourceFallbackCard(card);
+  });
 }
 function ensureSourceFallbackStack() {
   var stack = document.getElementById('source-fallback-stack');
@@ -229,11 +231,16 @@ function ensureSourceFallbackStack() {
   document.body.appendChild(stack);
   return stack;
 }
-function removeSourceFallbackCard(card) {
-  if (!card) return;
+function removeSourceFallbackCard(card, immediately) {
+  if (!card || !card.parentNode || (!immediately && card.classList.contains('leaving'))) return;
+  clearTimeout(card.__sourceFallbackCloseTimer);
+  if (immediately) {
+    card.remove();
+    return;
+  }
   card.classList.add('leaving');
-  setTimeout(function () {
-    if (card.parentNode) card.parentNode.removeChild(card);
+  card.__sourceFallbackCloseTimer = setTimeout(function () {
+    card.remove();
   }, 260);
 }
 function showSourceFallbackNotice(title, body) {
@@ -259,9 +266,9 @@ function showSourceFallbackNotice(title, body) {
     card.appendChild(head);
     card.appendChild(bodyElNew);
     stack.insertBefore(card, stack.firstChild || null);
-    while (stack.children.length > 4) removeSourceFallbackCard(stack.lastElementChild);
+    while (stack.children.length > 4) removeSourceFallbackCard(stack.lastElementChild, true);
     requestAnimationFrame(function () { card.classList.add('show'); });
-    setTimeout(function () { removeSourceFallbackCard(card); }, 5600);
+    card.__sourceFallbackCloseTimer = setTimeout(function () { removeSourceFallbackCard(card); }, 5600);
     return;
   }
   var notice = document.getElementById('source-fallback-notice');
